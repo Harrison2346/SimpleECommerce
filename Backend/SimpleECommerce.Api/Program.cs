@@ -7,6 +7,7 @@ using SimpleECommerce.Api.Data;
 using SimpleECommerce.Api.Interfaces;
 using SimpleECommerce.Api.Repositories;
 using SimpleECommerce.Api.Services;
+using SimpleECommerce.Api.Middleware;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -107,6 +108,8 @@ builder.Services.AddSwaggerGen(options =>
 // Build Application
 var app = builder.Build();
 
+app.UseMiddleware<GlobalExceptionMiddleware>();
+
 // Enable Swagger in Development
 if (app.Environment.IsDevelopment())
 {
@@ -128,3 +131,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+
+public partial class Program { }

@@ -125,4 +125,67 @@ describe('ProductService', () => {
 
     request.flush({ imageUrl: '/uploads/test.png' });
   });
+  it('should search products with all supplied filters and pagination', () => {
+    const searchRequest = {
+      searchTerm: 'Mouse',
+      categoryId: 1,
+      minPrice: 100,
+      maxPrice: 1000,
+      sortBy: 'price',
+      sortOrder: 'asc',
+      pageNumber: 2,
+      pageSize: 10
+    };
+
+    service.searchProducts(searchRequest).subscribe(result => {
+      expect(result.items.length).toBe(1);
+      expect(result.totalRecords).toBe(1);
+    });
+
+    const request = httpMock.expectOne(req =>
+      req.url === `${apiUrl}/search`
+    );
+
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('searchTerm')).toBe('Mouse');
+    expect(request.request.params.get('categoryId')).toBe('1');
+    expect(request.request.params.get('minPrice')).toBe('100');
+    expect(request.request.params.get('maxPrice')).toBe('1000');
+    expect(request.request.params.get('sortBy')).toBe('price');
+    expect(request.request.params.get('sortOrder')).toBe('asc');
+    expect(request.request.params.get('pageNumber')).toBe('2');
+    expect(request.request.params.get('pageSize')).toBe('10');
+
+    request.flush({
+      items: [{ productId: 1, productName: 'Mouse' }],
+      totalRecords: 1,
+      pageNumber: 2,
+      pageSize: 10,
+      totalPages: 1
+    });
+  });
+
+  it('should exclude empty and undefined search parameters', () => {
+    service.searchProducts({
+      searchTerm: '',
+      categoryId: undefined,
+      minPrice: 100
+    }).subscribe();
+
+    const request = httpMock.expectOne(req =>
+      req.url === `${apiUrl}/search`
+    );
+
+    expect(request.request.params.has('searchTerm')).toBe(false);
+    expect(request.request.params.has('categoryId')).toBe(false);
+    expect(request.request.params.get('minPrice')).toBe('100');
+
+    request.flush({
+      items: [],
+      totalRecords: 0,
+      pageNumber: 1,
+      pageSize: 10,
+      totalPages: 0
+    });
+  });
 });
