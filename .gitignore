@@ -31,3 +31,6 @@ coverage/
 
 # Uploaded product images
 **/wwwroot/uploads/
+
+# Local database backups
+Backups/
